@@ -1,0 +1,75 @@
+{
+ "add_total_row": 0,
+ "add_translate_data": 0,
+ "columns": [],
+ "creation": "2026-02-04 12:59:49.506779",
+ "disabled": 0,
+ "docstatus": 0,
+ "doctype": "Report",
+ "filters": [
+  {
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "label": "From Date",
+   "mandatory": 1,
+   "wildcard_filter": 0
+  },
+  {
+   "fieldname": "to_date",
+   "fieldtype": "Date",
+   "label": "To Date",
+   "mandatory": 1,
+   "wildcard_filter": 0
+  },
+  {
+   "fieldname": "party_type",
+   "fieldtype": "Select",
+   "label": "Party Type",
+   "mandatory": 0,
+   "options": "Supplier\nCustomer",
+   "wildcard_filter": 0
+  },
+  {
+   "fieldname": "party",
+   "fieldtype": "Select",
+   "label": "Party",
+   "mandatory": 0,
+   "options": "Party\nVoucher\nBoth",
+   "wildcard_filter": 0
+  },
+  {
+   "fieldname": "tds_type",
+   "fieldtype": "Select",
+   "label": "TDS Type",
+   "mandatory": 0,
+   "options": "TDS\nNON TDS",
+   "wildcard_filter": 0
+  }
+ ],
+ "idx": 0,
+ "is_standard": "Yes",
+ "letter_head": null,
+ "modified": "2026-02-05 12:44:14.875508",
+ "modified_by": "Administrator",
+ "module": "Demo app",
+ "name": "TDS2",
+ "owner": "Administrator",
+ "prepared_report": 0,
+ "query": "SELECT\r\n    gle.party_type AS \"Party Type:Data:120\",\r\n\r\n    gle.party AS \"Party:Dynamic Link/party_type:200\",\r\n\r\n    CASE\r\n        WHEN gle.party_type = 'Customer'\r\n            THEN cust.tax_withholding_category\r\n        WHEN gle.party_type = 'Supplier'\r\n            THEN supp.tax_withholding_category\r\n        ELSE NULL\r\n    END AS \"TDS Category:Data:150\",\r\n\r\n    CASE\r\n        WHEN ABS(SUM(\r\n            CASE\r\n                WHEN acc.account_type = 'Tax'\r\n                 AND acc.name LIKE '%%TDS%%'\r\n                THEN gle.credit - gle.debit\r\n                ELSE 0\r\n            END\r\n        )) > 0\r\n        THEN 'TDS'\r\n        ELSE 'Non-TDS'\r\n    END AS \"TDS Type:Data:110\",\r\n\r\n    ABS(SUM(\r\n        CASE\r\n            WHEN gle.party IS NOT NULL\r\n            THEN gle.debit - gle.credit\r\n            ELSE 0\r\n        END\r\n    )) AS \"Gross Amount:Currency:130\",\r\n\r\n    ABS(SUM(\r\n        CASE\r\n            WHEN acc.account_type = 'Tax'\r\n             AND acc.name LIKE '%%TDS%%'\r\n            THEN gle.credit - gle.debit\r\n            ELSE 0\r\n        END\r\n    )) AS \"TDS Amount:Currency:130\",\r\n\r\n    (\r\n        ABS(SUM(\r\n            CASE\r\n                WHEN gle.party IS NOT NULL\r\n                THEN gle.debit - gle.credit\r\n                ELSE 0\r\n            END\r\n        ))\r\n        -\r\n        ABS(SUM(\r\n            CASE\r\n                WHEN acc.account_type = 'Tax'\r\n                 AND acc.name LIKE '%%TDS%%'\r\n                THEN gle.credit - gle.debit\r\n                ELSE 0\r\n            END\r\n        ))\r\n    ) AS \"Actual Amount:Currency:130\"\r\n\r\nFROM `tabGL Entry` gle\r\nJOIN `tabAccount` acc ON acc.name = gle.account\r\nLEFT JOIN `tabCustomer` cust ON cust.name = gle.party\r\nLEFT JOIN `tabSupplier` supp ON supp.name = gle.party\r\n\r\nWHERE\r\n    gle.docstatus = 1\r\n    AND gle.party IS NOT NULL\r\n    AND gle.posting_date BETWEEN %(from_date)s AND %(to_date)s\r\n\r\nGROUP BY\r\n    gle.party_type,\r\n    gle.party\r\n\r\nORDER BY\r\n    gle.party_type,\r\n    gle.party\r\n",
+ "ref_doctype": "GL Entry",
+ "report_name": "TDS2",
+ "report_script": "frappe.query_reports[\"TDS2\"] = {\r\n    filters: [\r\n        {\r\n            fieldname: \"from_date\",\r\n            label: __(\"From Date\"),\r\n            fieldtype: \"Date\",\r\n            reqd: 1,\r\n            default: frappe.datetime.month_start()\r\n        },\r\n        {\r\n            fieldname: \"to_date\",\r\n            label: __(\"To Date\"),\r\n            fieldtype: \"Date\",\r\n            reqd: 1,\r\n            default: frappe.datetime.month_end()\r\n        },\r\n        {\r\n            fieldname: \"party_type\",\r\n            label: __(\"Party Type\"),\r\n            fieldtype: \"Select\",\r\n            options: [\"\", \"Customer\", \"Supplier\"],\r\n            default: \"\"\r\n        }\r\n    ],\r\n\r\n    // UI-side filtering (no SQL placeholders \u2192 no crash)\r\n    onload: function(report) {\r\n        const apply_party_filter = () => {\r\n            const pt = report.get_filter_value(\"party_type\") || \"\";\r\n            if (!pt) {\r\n                report.data = report._full_data || report.data;\r\n            } else {\r\n                report.data = (report._full_data || report.data).filter(r => r[\"Party Type\"] === pt);\r\n            }\r\n            report.refresh();\r\n        };\r\n\r\n        // Keep original full data once loaded\r\n        report.after_datatable_render = function() {\r\n            if (!report._full_data && Array.isArray(report.data)) {\r\n                report._full_data = [...report.data];\r\n            }\r\n        };\r\n\r\n        report.page.add_field({\r\n            fieldtype: \"Button\",\r\n            label: __(\"Apply Party Filter\"),\r\n            click: apply_party_filter\r\n        });\r\n\r\n        report.get_filter(\"party_type\").df.onchange = apply_party_filter;\r\n    }\r\n};\r\n",
+ "report_type": "Query Report",
+ "roles": [
+  {
+   "role": "Accounts User"
+  },
+  {
+   "role": "Accounts Manager"
+  },
+  {
+   "role": "Auditor"
+  }
+ ],
+ "timeout": 0
+}

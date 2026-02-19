@@ -1,0 +1,19 @@
+{
+ "content": null,
+ "creation": "2026-01-21 15:37:42.365806",
+ "docstatus": 0,
+ "doctype": "Page",
+ "idx": 0,
+ "modified": "2026-01-21 15:37:42.365806",
+ "modified_by": "Administrator",
+ "module": "Demo app",
+ "name": "demopage",
+ "owner": "Administrator",
+ "page_name": "demopage",
+ "roles": [],
+ "script": null,
+ "standard": "Yes",
+ "style": null,
+ "system_page": 0,
+ "title": "Testpage"
+}

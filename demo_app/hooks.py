@@ -1,3 +1,7 @@
+#from attrs import validate
+#from apps.demo_app.demo_app import demo_app
+
+
 app_name = "demo_app"
 app_title = "Demo app"
 app_publisher = "Malli"
@@ -247,3 +251,14 @@ app_license = "mit"
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
 
+#doc_events = {
+    #"Sales Order": {
+        #"validate": "demo_app.sales_order.validate_sales_order"
+    #}
+#}
+
+doc_events = {
+    "Purchase Order": {
+        "validate": "demo_app.purchase_order.validate_purchase_order"
+    }
+}

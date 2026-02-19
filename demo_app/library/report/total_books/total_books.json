@@ -1,0 +1,30 @@
+{
+ "add_total_row": 1,
+ "add_translate_data": 0,
+ "columns": [],
+ "creation": "2026-02-03 11:43:59.218222",
+ "disabled": 0,
+ "docstatus": 0,
+ "doctype": "Report",
+ "filters": [],
+ "idx": 1,
+ "is_standard": "Yes",
+ "json": "{}",
+ "letter_head": null,
+ "modified": "2026-02-03 19:08:21.444268",
+ "modified_by": "Administrator",
+ "module": "Library",
+ "name": "Total Books",
+ "owner": "Administrator",
+ "prepared_report": 0,
+ "query": "SELECT COUNT(name) AS value\r\nFROM `tabBook`;\r\n",
+ "ref_doctype": "Book",
+ "report_name": "Total Books",
+ "report_type": "Report Builder",
+ "roles": [
+  {
+   "role": "System Manager"
+  }
+ ],
+ "timeout": 0
+}
