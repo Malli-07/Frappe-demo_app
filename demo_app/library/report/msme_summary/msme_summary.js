@@ -3,19 +3,21 @@ frappe.query_reports["MSME Summary"] = {
         {
             "fieldname": "from_date",
             "label": "From Date",
-            "fieldtype": "Date"
-        },
-        {
+            "fieldtype": "Date",
+            "default": frappe.datetime.month_start()
+},
+{
             "fieldname": "to_date",
             "label": "To Date",
-            "fieldtype": "Date"
-        },
+            "fieldtype": "Date",
+            "default": frappe.datetime.get_today()
+},
         {
             "fieldname": "company",
             "label": "Company",
-            "fieldtype": "Select",
-            "options": "\nAll\nUnit-1\nUnit-2\nUnit-3",
-            "default": "All"
+            "fieldtype": "Link",
+            "options": "Company",
+            "default": ""
         },
         {
             "fieldname": "msme_type",

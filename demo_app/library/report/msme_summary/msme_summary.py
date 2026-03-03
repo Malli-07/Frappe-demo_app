@@ -4,6 +4,7 @@
 import frappe
 
 
+
 def execute(filters=None):
 
     filters = frappe._dict(filters or {})
@@ -86,14 +87,14 @@ def get_columns():
 
         {
             "label": "MSME Category",
-            "fieldname": "msme_category",
+            "fieldname": "major_msme_activity",
             "fieldtype": "Data",
             "width": 150
         },
 
         {
             "label": "Size",
-            "fieldname": "size",
+            "fieldname": "msme_size",
             "fieldtype": "Data",
             "width": 100
         }
@@ -157,6 +158,7 @@ def get_data(filters):
             gle.credit AS invoice_amount,
 
             s.msme_no AS msme_no,
+            
 
             s.name AS supplier,
 
@@ -167,10 +169,10 @@ def get_data(filters):
 
                 ELSE 'Non MSME'
 
-            END AS msme_category,
+            END AS major_msme_activity,
 
 
-            s.size AS size
+            s.msme_size AS msme_size
 
 
         FROM `tabGL Entry` gle

@@ -10,9 +10,7 @@ def execute(filters=None):
     return columns, data
 
 
-# -------------------------------
-# Columns
-# -------------------------------
+
 def get_columns():
     return [
         {"label": "Party Type", "fieldname": "party_type", "fieldtype": "Data", "width": 120},
@@ -22,9 +20,7 @@ def get_columns():
     ]
 
 
-# -------------------------------
-# Data
-# -------------------------------
+
 def get_data(filters):
 
     conditions = get_conditions(filters)
@@ -61,9 +57,7 @@ def get_data(filters):
     """, filters, as_dict=1)
 
 
-# -------------------------------
-# Conditions
-# -------------------------------
+
 def get_conditions(filters):
 
     conditions = ""
