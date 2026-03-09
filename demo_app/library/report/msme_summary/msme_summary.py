@@ -117,6 +117,8 @@ def get_data(filters):
         conditions += " AND gle.company = %(company)s"
         params["company"] = filters.get("company")
 
+    
+
 
   
     if filters.get("msme_type") == "MSME":

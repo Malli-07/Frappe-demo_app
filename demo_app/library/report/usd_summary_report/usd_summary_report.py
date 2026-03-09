@@ -79,7 +79,7 @@ def get_conditions(filters):
     if filters.get("to_date"):
         conditions += " AND posting_date <= %(to_date)s"
 
-    if filters.get("company"):
+    if filters.get("company") and filters.get("company") != "All":
         conditions += " AND company = %(company)s"
 
     return conditions
