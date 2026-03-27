@@ -20,11 +20,40 @@ frappe.query_reports["USD Summary Report"] = {
 		{
     		"fieldname": "company",
     		"label": __("Company"),
-    		"fieldtype": "Link",
-    		"options": "Company",
-    		"reqd": 1
+    		"fieldtype": "Select",
+    		"options": "All",
+			"default":"All",
+    		"reqd": 1,
+			
 }
 
 
-	]
+	],
+	onload: function (report) {
+        // Fetch companies dynamically and add to dropdown
+        frappe.call({
+            method: "frappe.client.get_list",
+            args: {
+                doctype: "Company",
+                fields: ["name"],
+                limit_page_length: 100
+            },
+            callback: function (r) {
+                if (r.message) {
+                    let company_filter = report.get_filter("company");
+                    let options = ["All"];
+
+                    r.message.forEach(c => {
+                        options.push(c.name);
+                    });
+
+                    company_filter.df.options = options;
+                    company_filter.refresh();
+                        // only set default if empty
+            
+                }
+            }
+		
+        });
+	}
 };

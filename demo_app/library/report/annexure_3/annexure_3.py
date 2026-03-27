@@ -48,9 +48,13 @@ def get_data(filters):
         conditions.append("gle.posting_date <= %(to_date)s")
         values["to_date"] = filters.get("to_date")
 
-    if filters.get("company"):
+    # if filters.get("company"):
+    #     conditions.append("gle.company = %(company)s")
+    #     values["company"] = filters.get("company")
+    if filters.get("company") and filters.get("company") != "All":
         conditions.append("gle.company = %(company)s")
         values["company"] = filters.get("company")
+    
 
     condition_query = ""
     if conditions:
@@ -84,3 +88,24 @@ def get_data(filters):
     """
 
     return frappe.db.sql(query, values, as_dict=1)
+
+
+@frappe.whitelist()
+@frappe.validate_and_sanitize_search_inputs
+def get_companies(doctype, txt, searchfield, start, page_len, filters):
+
+    companies = frappe.db.sql("""
+        SELECT name
+        FROM `tabCompany`
+        WHERE name LIKE %(txt)s
+        ORDER BY name
+        LIMIT %(start)s, %(page_len)s
+    """, {
+        "txt": "%" + txt + "%",
+        "start": start,
+        "page_len": page_len
+    })
+
+    companies = [["All"]] + companies
+
+    return companies

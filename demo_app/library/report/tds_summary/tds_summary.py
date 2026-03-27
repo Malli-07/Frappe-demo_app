@@ -13,6 +13,7 @@ def execute(filters=None):
 
     return columns, data
 
+
 def get_columns():
 
     return [
@@ -55,6 +56,7 @@ def get_columns():
 
     ]
 
+
 def get_data(filters):
 
     params = {
@@ -64,21 +66,21 @@ def get_data(filters):
 
     conditions = []
 
-    
     if filters.get("party_type") and filters.party_type != "All":
         conditions.append("x.party_type = %(party_type)s")
         params["party_type"] = filters.party_type
-
 
     if filters.get("tds_category"):
         conditions.append("x.tds_category = %(tds_category)s")
         params["tds_category"] = filters.tds_category
 
-    
+    if filters.get("company") and filters.get("company") != "All":
+        conditions.append("x.company = %(company)s")
+        params["company"] = filters.get("company")
+
     where_clause = ""
     if conditions:
         where_clause = "WHERE " + " AND ".join(conditions)
-
 
     query = f"""
 
@@ -88,24 +90,16 @@ def get_data(filters):
 
             SELECT
 
+                pi.company AS company,
                 pi.posting_date AS date,
-
                 'Purchase Invoice' AS voucher_type,
-
                 pi.name AS voucher_no,
-
                 'Supplier' AS party_type,
-
                 pi.supplier AS party,
-
                 sup.pan,
-
                 sup.gstin,
-
                 sup.tax_withholding_category AS tds_category,
-
                 pi.grand_total AS gross_amount,
-
 
                 IFNULL(SUM(
                     CASE
@@ -115,24 +109,19 @@ def get_data(filters):
                     END
                 ), 0) AS tds_amount,
 
-
                 CASE
                     WHEN sup.tax_withholding_category IS NOT NULL
                     THEN 'TDS'
                     ELSE 'Non-TDS'
                 END AS tds_type
 
-
             FROM `tabPurchase Invoice` pi
-
 
             LEFT JOIN `tabSupplier` sup
                 ON sup.name = pi.supplier
 
-
             LEFT JOIN `tabTax Withholding Account` tw
                 ON tw.parent = sup.tax_withholding_category
-
 
             LEFT JOIN `tabGL Entry` gle
                 ON (
@@ -141,42 +130,28 @@ def get_data(filters):
                 )
                 AND gle.is_cancelled = 0
 
-
             WHERE
                 pi.docstatus = 1
                 AND pi.posting_date BETWEEN %(from_date)s AND %(to_date)s
 
-
             GROUP BY pi.name
 
-
-
             UNION ALL
-
-
 
             -- SALES INVOICE
 
             SELECT
 
+                si.company AS company,
                 si.posting_date AS date,
-
                 'Sales Invoice' AS voucher_type,
-
                 si.name AS voucher_no,
-
                 'Customer' AS party_type,
-
                 si.customer AS party,
-
                 cust.pan,
-
                 cust.gstin,
-
                 cust.tax_withholding_category AS tds_category,
-
                 si.grand_total AS gross_amount,
-
 
                 IFNULL(SUM(
                     CASE
@@ -186,24 +161,19 @@ def get_data(filters):
                     END
                 ), 0) AS tds_amount,
 
-
                 CASE
                     WHEN cust.tax_withholding_category IS NOT NULL
                     THEN 'TDS'
                     ELSE 'Non-TDS'
                 END AS tds_type
 
-
             FROM `tabSales Invoice` si
-
 
             LEFT JOIN `tabCustomer` cust
                 ON cust.name = si.customer
 
-
             LEFT JOIN `tabTax Withholding Account` tw
                 ON tw.parent = cust.tax_withholding_category
-
 
             LEFT JOIN `tabGL Entry` gle
                 ON (
@@ -212,20 +182,15 @@ def get_data(filters):
                 )
                 AND gle.is_cancelled = 0
 
-
             WHERE
                 si.docstatus = 1
                 AND si.posting_date BETWEEN %(from_date)s AND %(to_date)s
 
-
             GROUP BY si.name
-
 
         ) x
 
-
         {where_clause}
-
 
         ORDER BY x.date DESC
 
@@ -240,7 +205,6 @@ def get_data(filters):
         gross = abs(r.gross_amount or 0)
         tds = abs(r.tds_amount or 0)
 
-        
         if filters.get("tds_type") and filters.tds_type != "All":
             if filters.tds_type != r.tds_type:
                 continue
